@@ -4,7 +4,6 @@ import SwiftUI
 
 public struct CustomizeAndAlternativesView: View {
     @ObservedObject var viewModel: AppStateViewModel
-    @ObservedObject private var storeKit = StoreKitManager.shared
 
     // Journaling States
     @State private var journalSubTab: JournalSubTab = .editor
@@ -208,13 +207,8 @@ public struct CustomizeAndAlternativesView: View {
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 ForEach(InterventionExerciseType.allCases) { exercise in
-                    let unlocked = storeKit.isExerciseUnlocked(exercise)
                     Button {
-                        if unlocked {
-                            viewModel.launchTestIntervention(exercise: exercise)
-                        } else {
-                            viewModel.presentPaywall(for: .advancedExercises)
-                        }
+                        viewModel.launchTestIntervention(exercise: exercise)
                     } label: {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -222,14 +216,6 @@ public struct CustomizeAndAlternativesView: View {
                                     .font(.title3)
                                     .foregroundStyle(SakuraTheme.sakuraPink)
                                 Spacer()
-                                if !unlocked {
-                                    Text("PRO")
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(SakuraTheme.sakuraPink.opacity(0.18), in: Capsule())
-                                        .foregroundStyle(SakuraTheme.sakuraPink)
-                                }
                             }
                             Text(L10n.tr(exercise.titleKey, defaultValue: exercise.rawValue))
                                 .sakuraAccessibleFont(size: 14, weight: .bold)

@@ -279,11 +279,6 @@ public final class AppStateViewModel: ObservableObject {
     }
 
     public func addTargetAppFromTemplate(_ template: CatalogAppTemplate) {
-        if !StoreKitManager.shared.canAddTargetApp(currentCount: targetApps.count) &&
-            !targetApps.contains(where: { $0.id == template.id }) {
-            presentPaywall(for: .unlimitedApps)
-            return
-        }
         let config = TargetAppConfig(
             id: template.id,
             displayName: template.displayName,
@@ -297,10 +292,6 @@ public final class AppStateViewModel: ObservableObject {
     public func addCustomTargetApp(name: String, urlScheme: String, category: TargetAppCategory) {
         let cleanedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanedName.isEmpty else { return }
-        if !StoreKitManager.shared.canAddTargetApp(currentCount: targetApps.count) {
-            presentPaywall(for: .unlimitedApps)
-            return
-        }
         var normalizedScheme = urlScheme.trimmingCharacters(in: .whitespacesAndNewlines)
         if !normalizedScheme.isEmpty && !normalizedScheme.contains("://") {
             normalizedScheme += "://"
@@ -340,10 +331,6 @@ public final class AppStateViewModel: ObservableObject {
         blockedDomains: [String],
         muteNotifications: Bool
     ) {
-        if strictness == .strict && !StoreKitManager.shared.isUnlocked(.strictBlocking) {
-            presentPaywall(for: .strictBlocking)
-            return
-        }
         let now = Date()
         let session = BlockSession(
             name: name.isEmpty ? L10n.tr("block.kind.manual", defaultValue: "Manual Block") : name,
@@ -504,11 +491,6 @@ public final class AppStateViewModel: ObservableObject {
     // MARK: - App Icon Switching
 
     public func selectAppIcon(_ option: AppIconOption, completion: ((String?) -> Void)? = nil) {
-        if option.isPro && !StoreKitManager.shared.isAppIconUnlocked(option) {
-            presentPaywall(for: .alternateAppIcons)
-            completion?(nil)
-            return
-        }
         repository.selectedAppIcon = option
         selectedAppIcon = option
 
@@ -641,8 +623,8 @@ public final class AppStateViewModel: ObservableObject {
     }
 
     public func presentPaywall(for feature: ProFeature? = nil) {
-        paywallHighlightFeature = feature
-        isPaywallPresented = true
+        paywallHighlightFeature = nil
+        isPaywallPresented = false
     }
 
     // MARK: - Journal & CoreData Helpers

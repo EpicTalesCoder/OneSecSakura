@@ -4,7 +4,6 @@ import UniformTypeIdentifiers
 
 public struct SettingsView: View {
     @ObservedObject var viewModel: AppStateViewModel
-    @ObservedObject private var storeKit = StoreKitManager.shared
 
     @State private var iconSwitchMessage: String?
     @State private var exportedBackupDocument: JSONBackupDocument?
@@ -21,7 +20,7 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationStack {
             Form {
-                accountProSection
+                openAccessStatusSection
                 appIconPickerSection
                 cheatLockSection
                 dontGetLostNotificationsSection
@@ -56,30 +55,24 @@ public struct SettingsView: View {
         }
     }
 
-    // MARK: - 1. Account & Pro Tier
+    // MARK: - 1. Open Access Status
 
-    private var accountProSection: some View {
+    private var openAccessStatusSection: some View {
         Section {
             HStack(spacing: 14) {
                 AppIconArtworkView(option: viewModel.selectedAppIcon, size: 54)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(storeKit.hasProAccess ? L10n.Paywall.proTierName : L10n.Paywall.freeTierName)
+                    Text(L10n.tr("settings.open_access.title", defaultValue: "Full Access Unlocked"))
                         .sakuraAccessibleFont(size: 17, weight: .bold)
-                        .foregroundStyle(storeKit.hasProAccess ? SakuraTheme.sakuraPink : .primary)
-                    Text(storeKit.hasProAccess
-                         ? "Source: \(storeKit.proAccessSource.rawValue)"
-                         : L10n.tr("paywall.free_limit_note", defaultValue: "1 target app • Upgrade for unlimited apps & Pro tools"))
+                        .foregroundStyle(SakuraTheme.sakuraPink)
+                    Text(L10n.tr("settings.open_access.subtitle", defaultValue: "All features, unlimited apps, and icons are available with no ads."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if !storeKit.hasProAccess {
-                    Button(L10n.tr("common.upgrade", defaultValue: "Upgrade")) {
-                        viewModel.presentPaywall(for: nil)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(SakuraTheme.sakuraPink)
-                }
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.title3)
+                    .foregroundStyle(SakuraTheme.matchaMint)
             }
             .padding(.vertical, 4)
         }
@@ -96,7 +89,6 @@ public struct SettingsView: View {
 
                 ForEach(AppIconOption.allCases) { option in
                     let isSelected = viewModel.selectedAppIcon == option
-                    let unlocked = storeKit.isAppIconUnlocked(option)
 
                     Button {
                         viewModel.selectAppIcon(option) { err in
@@ -117,13 +109,6 @@ public struct SettingsView: View {
                                             .padding(.vertical, 2)
                                             .background(SakuraTheme.sakuraPink.opacity(0.18), in: Capsule())
                                             .foregroundStyle(SakuraTheme.sakuraPink)
-                                    } else if !unlocked {
-                                        Text("PRO")
-                                            .font(.caption2.weight(.bold))
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 2)
-                                            .background(SakuraTheme.oneSecCyan.opacity(0.18), in: Capsule())
-                                            .foregroundStyle(SakuraTheme.oneSecCyan)
                                     }
                                 }
                                 Text(L10n.tr(option.subtitleKey, defaultValue: ""))
@@ -452,11 +437,6 @@ public struct SettingsView: View {
             Button("Re-open Onboarding Wizard") {
                 viewModel.resetOnboarding()
             }
-
-            Toggle("Developer Pro Override (Testing)", isOn: Binding(
-                get: { storeKit.debugProOverride ?? false },
-                set: { storeKit.setDebugProOverride($0) }
-            ))
         }
     }
 

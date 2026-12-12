@@ -1,4 +1,4 @@
-name: Build Unsigned & TrollStore iOS IPA (OneSecSakura)
+name: Build TrollStore iOS IPA (OneSecSakura)
 
 on:
   push:
@@ -19,7 +19,7 @@ on:
 
 jobs:
   build-ipa:
-    name: Archive & Package Unsigned + TrollStore IPA
+    name: Archive & Package TrollStore IPA
     runs-on: macos-15
 
     steps:
@@ -119,7 +119,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             ENABLE_BITCODE=NO
 
-      - name: Package & verify unsigned + TrollStore .ipa
+      - name: Package & verify TrollStore .ipa
         run: |
           APP_PATH="build/OneSecSakura.xcarchive/Products/Applications/OneSecSakura.app"
           if [ ! -d "$APP_PATH" ]; then
@@ -128,9 +128,8 @@ jobs:
           fi
 
           rm -rf build/Payload build/TrollStorePayload
-          mkdir -p build/Payload build/TrollStorePayload
+          mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/OneSecSakura.app
-          cp -R "$APP_PATH" build/TrollStorePayload/OneSecSakura.app
 
           # Verify Info.plists in built bundle were NOT wiped out
           python3 - <<'PY'
@@ -152,9 +151,6 @@ jobs:
               assert d.get("NSExtension") or d.get("EXAppExtensionAttributes"), f"{ext} missing NSExtension/EXAppExtensionAttributes!"
               print(f"  Extension Info.plist verified OK: {ext}")
           PY
-
-          (cd build && zip -qry OneSecSakura-6.1.6-unsigned.ipa Payload)
-          ls -lh build/OneSecSakura-6.1.6-unsigned.ipa
 
           # Create TrollStore-compatible entitlements (App Groups + safe iOS 16 capabilities, no unresolved TeamIdentifierPrefix/CloudKit/APS)
           cat > build/ts-main.entitlements <<'EOF'
@@ -201,7 +197,7 @@ jobs:
           </plist>
           EOF
 
-          TS_APP="build/TrollStorePayload/OneSecSakura.app"
+          TS_APP="build/Payload/OneSecSakura.app"
           if [ -f "$TS_APP/Frameworks/SharedKit.framework/SharedKit" ]; then
             ldid -S "$TS_APP/Frameworks/SharedKit.framework/SharedKit"
           fi
@@ -213,15 +209,8 @@ jobs:
           done
           ldid -Sbuild/ts-main.entitlements "$TS_APP/OneSecSakura"
 
-          (cd build && rm -rf Payload && mv TrollStorePayload Payload && zip -qry OneSecSakura-6.1.6-trollstore.ipa Payload)
+          (cd build && zip -qry OneSecSakura-6.1.6-trollstore.ipa Payload)
           ls -lh build/OneSecSakura-6.1.6-trollstore.ipa
-
-      - name: Upload unsigned IPA artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: OneSecSakura-6.1.6-unsigned-ipa
-          path: build/OneSecSakura-6.1.6-unsigned.ipa
-          retention-days: 30
 
       - name: Upload TrollStore IPA artifact
         uses: actions/upload-artifact@v4

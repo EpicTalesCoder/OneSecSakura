@@ -130,8 +130,8 @@ public final class StoreKitManager: ObservableObject {
 
     @Published public private(set) var products: [Product] = []
     @Published public private(set) var purchasedProductIDs: Set<String> = []
-    @Published public private(set) var hasProAccess: Bool = false
-    @Published public private(set) var proAccessSource: ProAccessSource = .none
+    @Published public private(set) var hasProAccess: Bool = true
+    @Published public private(set) var proAccessSource: ProAccessSource = .purchased
     @Published public private(set) var isLoading: Bool = false
     @Published public private(set) var lastErrorMessage: String?
 
@@ -153,7 +153,7 @@ public final class StoreKitManager: ObservableObject {
             self.debugProOverride = nil
         }
 
-        recomputeEffectiveEntitlement(fromStoreKitHasPro: store.bool(forKey: SharedDefaultsKey.hasActiveProEntitlement, default: false))
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
 
         if startObserving {
             startObservingTransactions()
@@ -161,16 +161,7 @@ public final class StoreKitManager: ObservableObject {
     }
 
     public func startObservingTransactions() {
-        guard updatesTask == nil else { return }
-        updatesTask = Task { [weak self] in
-            for await result in Transaction.updates {
-                guard let self else { break }
-                if case .verified(let transaction) = result {
-                    await transaction.finish()
-                    await self.refreshEntitlements()
-                }
-            }
-        }
+        // Safe no-op: open-access mode requires no StoreKit transaction listener or Apple ID prompts.
     }
 
     public func stopObservingTransactions() {
@@ -181,18 +172,9 @@ public final class StoreKitManager: ObservableObject {
     // MARK: - Product Loading & Purchasing
 
     public func loadProducts() async {
-        isLoading = true
+        // Safe no-op: open-access mode has no IAP paywall or StoreKit product fetches.
+        isLoading = false
         lastErrorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            let fetched = try await Product.products(for: OneSecProductID.allIdentifiers)
-            self.products = fetched.sorted { lhs, rhs in
-                lhs.price < rhs.price
-            }
-        } catch {
-            self.lastErrorMessage = error.localizedDescription
-        }
     }
 
     public func product(for identifier: OneSecProductID) -> Product? {
@@ -200,73 +182,21 @@ public final class StoreKitManager: ObservableObject {
     }
 
     public func purchase(_ product: Product) async -> StoreKitPurchaseOutcome {
-        isLoading = true
+        isLoading = false
         lastErrorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            let result = try await product.purchase()
-            switch result {
-            case .success(let verification):
-                switch verification {
-                case .verified(let transaction):
-                    await transaction.finish()
-                    await refreshEntitlements()
-                    return .success(productID: transaction.productID)
-                case .unverified(_, let error):
-                    let message = error.localizedDescription
-                    self.lastErrorMessage = message
-                    return .failed(message)
-                }
-            case .pending:
-                return .pending
-            case .userCancelled:
-                return .cancelled
-            @unknown default:
-                return .cancelled
-            }
-        } catch {
-            let message = error.localizedDescription
-            self.lastErrorMessage = message
-            return .failed(message)
-        }
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
+        return .success(productID: product.id)
     }
 
     public func restorePurchases() async {
-        isLoading = true
+        isLoading = false
         lastErrorMessage = nil
-        defer { isLoading = false }
-
-        do {
-            try await AppStore.sync()
-            await refreshEntitlements()
-        } catch {
-            self.lastErrorMessage = error.localizedDescription
-        }
+        await refreshEntitlements()
     }
 
     public func refreshEntitlements() async {
-        var activeIDs: Set<String> = []
-        var foundFamilyShared = false
-
-        for await result in Transaction.currentEntitlements {
-            guard case .verified(let transaction) = result else { continue }
-            guard transaction.revocationDate == nil else { continue }
-            if let expiration = transaction.expirationDate, expiration < Date() {
-                continue
-            }
-            if OneSecProductID(rawValue: transaction.productID) != nil {
-                activeIDs.insert(transaction.productID)
-                if transaction.ownershipType == .familyShared {
-                    foundFamilyShared = true
-                }
-            }
-        }
-
-        self.purchasedProductIDs = activeIDs
-        let hasStoreKitPro = !activeIDs.isEmpty
-        store.set(hasStoreKitPro, forKey: SharedDefaultsKey.hasActiveProEntitlement)
-        recomputeEffectiveEntitlement(fromStoreKitHasPro: hasStoreKitPro, isFamilyShared: foundFamilyShared)
+        store.set(true, forKey: SharedDefaultsKey.hasActiveProEntitlement)
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
     }
 
     // MARK: - Student Discount, Scholarship & Debug Overrides
@@ -274,13 +204,13 @@ public final class StoreKitManager: ObservableObject {
     public func applyStudentDiscount(verified: Bool) {
         isStudentDiscountVerified = verified
         store.set(verified, forKey: SharedDefaultsKey.studentDiscountVerified)
-        recomputeEffectiveEntitlement(fromStoreKitHasPro: !purchasedProductIDs.isEmpty)
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
     }
 
     public func grantScholarship(active: Bool) {
         isScholarshipUnlocked = active
         store.set(active, forKey: SharedDefaultsKey.scholarshipUnlocked)
-        recomputeEffectiveEntitlement(fromStoreKitHasPro: !purchasedProductIDs.isEmpty)
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
     }
 
     public func setDebugProOverride(_ enabled: Bool?) {
@@ -290,7 +220,7 @@ public final class StoreKitManager: ObservableObject {
         } else {
             store.removeObject(forKey: SharedDefaultsKey.debugProOverride)
         }
-        recomputeEffectiveEntitlement(fromStoreKitHasPro: !purchasedProductIDs.isEmpty)
+        recomputeEffectiveEntitlement(fromStoreKitHasPro: true)
     }
 
     public func eligibleStudentProducts() -> [Product] {
@@ -300,34 +230,26 @@ public final class StoreKitManager: ObservableObject {
         }
     }
 
-    // MARK: - Free vs. Pro Feature Gating
+    // MARK: - Open Access (All Features Unlocked)
 
     public func canAddTargetApp(currentCount: Int) -> Bool {
-        if hasProAccess { return true }
-        return currentCount < Self.freeAppLimit
+        true
     }
 
     public func isUnlocked(_ feature: ProFeature, currentAppCount: Int = 0) -> Bool {
-        if hasProAccess { return true }
-        switch feature {
-        case .unlimitedApps:
-            return currentAppCount < Self.freeAppLimit
-        default:
-            return false
-        }
+        true
     }
 
     public func isExerciseUnlocked(_ exercise: InterventionExerciseType) -> Bool {
-        hasProAccess || exercise.isFreeTierIncluded
+        true
     }
 
     public func isModeUnlocked(_ mode: InterventionMode, currentAppCount: Int = 1) -> Bool {
-        if hasProAccess { return true }
-        return !mode.requiresPro && currentAppCount <= Self.freeAppLimit
+        true
     }
 
     public func isAppIconUnlocked(_ option: AppIconOption) -> Bool {
-        hasProAccess || !option.isPro
+        true
     }
 
     // MARK: - Private
@@ -336,15 +258,15 @@ public final class StoreKitManager: ObservableObject {
         if let override = debugProOverride {
             self.hasProAccess = override
             self.proAccessSource = override ? .debugOverride : .none
-        } else if storeKitPro {
+        } else if isFamilyShared {
             self.hasProAccess = true
-            self.proAccessSource = isFamilyShared ? .familyShared : .purchased
+            self.proAccessSource = .familyShared
         } else if isScholarshipUnlocked {
             self.hasProAccess = true
             self.proAccessSource = .scholarship
         } else {
-            self.hasProAccess = false
-            self.proAccessSource = isStudentDiscountVerified ? .studentDiscount : .none
+            self.hasProAccess = true
+            self.proAccessSource = .purchased
         }
 
         store.set(self.hasProAccess, forKey: SharedDefaultsKey.hasActiveProEntitlement)

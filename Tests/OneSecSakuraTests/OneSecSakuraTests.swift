@@ -71,7 +71,8 @@ final class OneSecSakuraTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(InterventionExerciseType.allCases.count, 27)
         XCTAssertEqual(GuidedBreathingPattern.allCases.count, 9)
         XCTAssertTrue(InterventionExerciseType.breathing.isFreeTierIncluded)
-        XCTAssertFalse(InterventionExerciseType.math.isFreeTierIncluded)
+        XCTAssertTrue(InterventionExerciseType.mathProblem.isFreeTierIncluded)
+        XCTAssertTrue(InterventionExerciseType.allCases.allSatisfy(\.isFreeTierIncluded))
     }
 
     func testNotificationConfigTokenReplacement() {
@@ -172,36 +173,29 @@ final class OneSecSakuraTests: XCTestCase {
         XCTAssertFalse(repo.shouldShowReInterventionShield(forAppId: app.id, at: t0.addingTimeInterval(125)))
     }
 
-    // MARK: - 3. StoreKitManager Tests (Free 1-App Limit vs Pro)
+    // MARK: - 3. Open-Access Unrestricted Mode Tests
 
     @MainActor
-    func testStoreKitFreeLimitVsProEntitlements() {
+    func testOpenAccessUnrestrictedMode() {
         XCTAssertEqual(OneSecProductID.allIdentifiers.count, 7)
-        XCTAssertEqual(StoreKitManager.freeAppLimit, 1)
 
-        let manager = StoreKitManager(store: makeIsolatedStore(suffix: "storekit"), startObserving: false)
-        manager.setDebugProOverride(false)
+        XCTAssertTrue(InterventionExerciseType.allCases.allSatisfy(\.isFreeTierIncluded))
+        XCTAssertTrue(InterventionMode.allCases.allSatisfy { !$0.requiresPro })
+        XCTAssertTrue(AppIconOption.allCases.allSatisfy { !$0.isPro })
 
-        XCTAssertFalse(manager.hasProAccess)
-        XCTAssertTrue(manager.canAddTargetApp(currentCount: 0))
-        XCTAssertFalse(manager.canAddTargetApp(currentCount: 1))
-        XCTAssertTrue(manager.isExerciseUnlocked(.breathing))
-        XCTAssertFalse(manager.isExerciseUnlocked(.journaling))
-        XCTAssertTrue(manager.isModeUnlocked(.immediate, currentAppCount: 1))
-        XCTAssertFalse(manager.isModeUnlocked(.alwaysAsk, currentAppCount: 1))
-        XCTAssertTrue(manager.isAppIconUnlocked(.sakuraCatFocus))
-        XCTAssertFalse(manager.isAppIconUnlocked(.sakuraNight))
-        XCTAssertFalse(manager.isUnlocked(.strictBlocking))
+        let isolated = StoreKitManager(store: makeIsolatedStore(suffix: "storekit"), startObserving: false)
+        XCTAssertTrue(isolated.hasProAccess)
+        XCTAssertEqual(isolated.proAccessSource, .purchased)
 
-        // Unlock Pro
-        manager.setDebugProOverride(true)
-        XCTAssertTrue(manager.hasProAccess)
-        XCTAssertEqual(manager.proAccessSource, .debugOverride)
-        XCTAssertTrue(manager.canAddTargetApp(currentCount: 10))
-        XCTAssertTrue(manager.isExerciseUnlocked(.journaling))
-        XCTAssertTrue(manager.isModeUnlocked(.alwaysAsk, currentAppCount: 10))
-        XCTAssertTrue(manager.isAppIconUnlocked(.sakuraNight))
-        XCTAssertTrue(manager.isUnlocked(.strictBlocking))
+        for manager in [StoreKitManager.shared, StoreKitManager.previewPro, isolated] {
+            XCTAssertTrue(manager.hasProAccess)
+            XCTAssertTrue(manager.canAddTargetApp(currentCount: 50))
+            XCTAssertTrue(manager.isUnlocked(.strictBlocking))
+            XCTAssertTrue(manager.isAppIconUnlocked(.sakuraNight))
+            XCTAssertTrue(InterventionExerciseType.allCases.allSatisfy { manager.isExerciseUnlocked($0) })
+            XCTAssertTrue(InterventionMode.allCases.allSatisfy { manager.isModeUnlocked($0, currentAppCount: 50) })
+            XCTAssertTrue(AppIconOption.allCases.allSatisfy { manager.isAppIconUnlocked($0) })
+        }
     }
 
     // MARK: - 4. DeepLinkRouter & DeepLinkRoute Tests

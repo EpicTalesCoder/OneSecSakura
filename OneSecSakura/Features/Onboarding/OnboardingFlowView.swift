@@ -267,7 +267,7 @@ public struct OnboardingFlowView: View {
                 Text(L10n.tr("onboarding.shortcuts.one_step_title", defaultValue: "Pick Apps & Connect Shortcuts"))
                     .sakuraAccessibleFont(size: 24, weight: .bold)
 
-                Text("Select at least one target app (Free includes 1 app; Pro unlocks unlimited).")
+                Text(L10n.tr("onboarding.apps.subtitle", defaultValue: "Select one or more target apps to add a mindful pause before opening."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -459,9 +459,7 @@ public struct OnboardingFlowView: View {
     }
 
     private func commitSelectedApps() {
-        let storeKit = StoreKitManager.shared
-        let limit = storeKit.hasProAccess ? selectedTemplateIDs.count : StoreKitManager.freeAppLimit
-        let chosen = CatalogAppTemplate.popularCatalog.filter { selectedTemplateIDs.contains($0.id) }.prefix(limit)
+        let chosen = CatalogAppTemplate.popularCatalog.filter { selectedTemplateIDs.contains($0.id) }
         for template in chosen {
             if !viewModel.targetApps.contains(where: { $0.id == template.id }) {
                 viewModel.upsertTargetApp(TargetAppConfig(

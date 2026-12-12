@@ -3,7 +3,6 @@ import SwiftUI
 
 public struct BlockTabView: View {
     @ObservedObject var viewModel: AppStateViewModel
-    @ObservedObject private var storeKit = StoreKitManager.shared
 
     @State private var showTimelineView: Bool = true
     @State private var isNewBlockSheetPresented: Bool = false
@@ -562,12 +561,6 @@ public struct BlockTabView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-
-                    if manualStrictness == .strict && !storeKit.isUnlocked(.strictBlocking) {
-                        Text(L10n.tr("block.strict_pro_note", defaultValue: "Strict Block requires one sec pro."))
-                            .font(.caption)
-                            .foregroundStyle(SakuraTheme.sakuraPink)
-                    }
                 }
 
                 Section(manualScope == .blockSelected

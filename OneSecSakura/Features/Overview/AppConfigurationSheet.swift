@@ -4,7 +4,6 @@ import SwiftUI
 public struct AppConfigurationSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var viewModel: AppStateViewModel
-    @ObservedObject private var storeKit = StoreKitManager.shared
 
     @State private var config: TargetAppConfig
     @State private var booster: InterventionBoosterConfig
@@ -112,15 +111,10 @@ public struct AppConfigurationSheet: View {
     private var interventionModeSection: some View {
         Section(L10n.tr("config.section.mode", defaultValue: "Intervention Mode")) {
             ForEach(InterventionMode.allCases) { mode in
-                let isLocked = !storeKit.isModeUnlocked(mode, currentAppCount: viewModel.targetApps.count)
                 Button {
-                    if isLocked {
-                        viewModel.presentPaywall(for: .unlimitedApps)
-                    } else {
-                        config.interventionMode = mode
-                        if mode == .delayed || mode == .alwaysAsk {
-                            config.reInterventionEnabled = true
-                        }
+                    config.interventionMode = mode
+                    if mode == .delayed || mode == .alwaysAsk {
+                        config.reInterventionEnabled = true
                     }
                 } label: {
                     HStack(alignment: .top, spacing: 10) {
@@ -128,19 +122,9 @@ public struct AppConfigurationSheet: View {
                             .foregroundStyle(config.interventionMode == mode ? SakuraTheme.sakuraPink : .secondary)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 3) {
-                            HStack {
-                                Text(L10n.tr(mode.titleKey, defaultValue: mode.rawValue.capitalized))
-                                    .foregroundStyle(.primary)
-                                    .fontWeight(config.interventionMode == mode ? .bold : .regular)
-                                if isLocked {
-                                    Text("PRO")
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(SakuraTheme.sakuraPink.opacity(0.18), in: Capsule())
-                                        .foregroundStyle(SakuraTheme.sakuraPink)
-                                }
-                            }
+                            Text(L10n.tr(mode.titleKey, defaultValue: mode.rawValue.capitalized))
+                                .foregroundStyle(.primary)
+                                .fontWeight(config.interventionMode == mode ? .bold : .regular)
                             Text(L10n.tr(mode.descriptionKey, defaultValue: mode.rawValue))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -196,13 +180,8 @@ public struct AppConfigurationSheet: View {
 
             ForEach(InterventionExerciseType.selectableConcreteExercises) { exercise in
                 let isSelected = config.selectedExerciseTypes.contains(exercise)
-                let unlocked = storeKit.isExerciseUnlocked(exercise)
 
                 Button {
-                    if !unlocked {
-                        viewModel.presentPaywall(for: .advancedExercises)
-                        return
-                    }
                     if isSelected {
                         if config.selectedExerciseTypes.count > 1 {
                             config.selectedExerciseTypes.removeAll { $0 == exercise }
@@ -216,18 +195,8 @@ public struct AppConfigurationSheet: View {
                             .foregroundStyle(isSelected ? SakuraTheme.sakuraPink : .secondary)
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(L10n.tr(exercise.titleKey, defaultValue: exercise.rawValue))
-                                    .foregroundStyle(.primary)
-                                if !unlocked {
-                                    Text("PRO")
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 5)
-                                        .padding(.vertical, 1)
-                                        .background(SakuraTheme.sakuraPink.opacity(0.18), in: Capsule())
-                                        .foregroundStyle(SakuraTheme.sakuraPink)
-                                }
-                            }
+                            Text(L10n.tr(exercise.titleKey, defaultValue: exercise.rawValue))
+                                .foregroundStyle(.primary)
                             Text(L10n.tr(exercise.descriptionKey, defaultValue: ""))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)

@@ -3,7 +3,6 @@ import SwiftUI
 
 public struct OverviewView: View {
     @ObservedObject var viewModel: AppStateViewModel
-    @ObservedObject private var storeKit = StoreKitManager.shared
 
     @State private var selectedAppForConfig: TargetAppConfig?
     @State private var isAddAppSheetPresented: Bool = false
@@ -60,27 +59,12 @@ public struct OverviewView: View {
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 10) {
-                        if !storeKit.hasProAccess {
-                            Button {
-                                viewModel.presentPaywall(for: nil)
-                            } label: {
-                                Text("PRO")
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(SakuraTheme.brandGradient, in: Capsule())
-                                    .foregroundStyle(.white)
-                            }
-                        }
-
-                        Button {
-                            isAddAppSheetPresented = true
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(SakuraTheme.sakuraPink)
-                        }
+                    Button {
+                        isAddAppSheetPresented = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(SakuraTheme.sakuraPink)
                     }
                 }
             }
@@ -401,9 +385,7 @@ public struct OverviewView: View {
                         let alreadyAdded = viewModel.targetApps.contains(where: { $0.id == template.id })
                         Button {
                             viewModel.addTargetAppFromTemplate(template)
-                            if storeKit.hasProAccess || viewModel.targetApps.count <= StoreKitManager.freeAppLimit {
-                                isAddAppSheetPresented = false
-                            }
+                            isAddAppSheetPresented = false
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: template.systemIcon)

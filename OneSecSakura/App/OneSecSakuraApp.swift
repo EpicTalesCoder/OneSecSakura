@@ -67,7 +67,6 @@ public final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
 public struct OneSecSakuraApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var viewModel = AppStateViewModel.shared
-    @StateObject private var storeKit = StoreKitManager.shared
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var interventionStartedAt: Date = Date()
@@ -118,9 +117,6 @@ public struct OneSecSakuraApp: App {
                     .onAppear {
                         interventionStartedAt = Date()
                     }
-                }
-                .sheet(isPresented: $viewModel.isPaywallPresented) {
-                    PaywallView(viewModel: viewModel)
                 }
         }
     }

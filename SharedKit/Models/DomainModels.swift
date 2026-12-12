@@ -120,12 +120,7 @@ public enum InterventionMode: String, Codable, CaseIterable, Identifiable, Hasha
     }
 
     public var requiresPro: Bool {
-        switch self {
-        case .immediate, .delayed, .alwaysAsk, .reIntervention:
-            return false // Supported for 1 free app; multi-app requires Pro
-        case .intentionalSwitch:
-            return true
-        }
+        false
     }
 }
 
@@ -248,12 +243,7 @@ public enum InterventionExerciseType: String, Codable, CaseIterable, Identifiabl
     }
 
     public var isFreeTierIncluded: Bool {
-        switch self {
-        case .breathing, .askTimeLimit, .structured, .lengo:
-            return true
-        default:
-            return false
-        }
+        true
     }
 
     public var supportsHealthyAlternativesFooter: Bool {
@@ -1377,10 +1367,7 @@ public enum AppIconOption: String, Codable, CaseIterable, Identifiable, Hashable
     public var subtitleKey: String { "appIcon.\(rawValue).subtitle" }
 
     public var isPro: Bool {
-        switch self {
-        case .sakuraCatFocus: return false
-        case .sakuraEmblem, .sakuraNight, .oneSecClassic: return true
-        }
+        false
     }
 }
 

@@ -6938,6 +6938,23 @@
         }
       }
     },
+    "onboarding.apps.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select one or more target apps to add a mindful pause before opening."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn một hoặc nhiều ứng dụng mục tiêu để thêm khoảng dừng chánh niệm trước khi mở."
+          }
+        }
+      }
+    },
     "onboarding.get_started": {
       "extractionState": "manual",
       "localizations": {
@@ -8600,6 +8617,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ngôn ngữ"
+          }
+        }
+      }
+    },
+    "settings.open_access.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All features, unlimited apps, and icons are available with no ads."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi tính năng, không giới hạn ứng dụng và bộ icon đều sẵn sàng, không quảng cáo."
+          }
+        }
+      }
+    },
+    "settings.open_access.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Access Unlocked"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mở khóa toàn bộ tính năng"
           }
         }
       }
