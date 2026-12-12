@@ -1,0 +1,10 @@
+{
+    "extension_name": {
+        "message": "one sec × Sakura",
+        "description": "Tên hiển thị của tiện ích Safari."
+    },
+    "extension_description": {
+        "message": "Thêm bài tập hít thở chánh niệm và chặn trang web gây xao nhãng cùng Mèo Sakura.",
+        "description": "Mô tả tiện ích Safari."
+    }
+}

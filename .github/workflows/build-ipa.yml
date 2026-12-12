@@ -1,0 +1,92 @@
+name: Build Unsigned iOS IPA (OneSecSakura)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Xcode build configuration"
+        required: false
+        default: "Release"
+        type: choice
+        options:
+          - Release
+          - Debug
+
+jobs:
+  build-ipa:
+    name: Archive & Package Unsigned IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode & inspect toolchain
+        run: |
+          if [ -d "/Applications/Xcode_16.2.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+          elif [ -d "/Applications/Xcode_16.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+          fi
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project from project.yml
+        run: |
+          xcodegen generate --spec project.yml
+          ls -la OneSecSakura.xcodeproj
+
+      - name: Build & Archive (generic/platform=iOS, unsigned)
+        env:
+          BUILD_CONFIG: ${{ github.event.inputs.configuration || 'Release' }}
+        run: |
+          mkdir -p build
+          xcodebuild archive \
+            -project OneSecSakura.xcodeproj \
+            -scheme OneSecSakura \
+            -configuration "$BUILD_CONFIG" \
+            -destination "generic/platform=iOS" \
+            -archivePath "build/OneSecSakura.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_BITCODE=NO
+
+      - name: Package unsigned .ipa
+        run: |
+          APP_PATH="build/OneSecSakura.xcarchive/Products/Applications/OneSecSakura.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: $APP_PATH not found!"
+            exit 1
+          fi
+
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/OneSecSakura.app
+
+          (cd build && zip -qry OneSecSakura-6.1.6-unsigned.ipa Payload)
+          ls -lh build/OneSecSakura-6.1.6-unsigned.ipa
+
+          echo "=== Verifying embedded Frameworks & Extensions ==="
+          ls -la build/Payload/OneSecSakura.app/Frameworks || true
+          ls -la build/Payload/OneSecSakura.app/PlugIns || true
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneSecSakura-6.1.6-unsigned-ipa
+          path: build/OneSecSakura-6.1.6-unsigned.ipa
+          retention-days: 30

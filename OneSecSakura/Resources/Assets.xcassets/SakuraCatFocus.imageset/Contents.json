@@ -1,0 +1,23 @@
+{
+  "images": [
+    {
+      "filename": "SakuraCatFocus.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "SakuraCatFocus@2x.png",
+      "idiom": "universal",
+      "scale": "2x"
+    },
+    {
+      "filename": "SakuraCatFocus@3x.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

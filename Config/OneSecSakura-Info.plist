@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>sendAccountabilityMessage</string>
+		<string>totalPreventionsSinceStart</string>
+		<string>scheduleShieldActivation</string>
+		<string>updateLightweightDataBaseController</string>
+		<string>generateStats</string>
+		<string>saveContext</string>
+		<string>saveCachedAppOpenAttempts</string>
+		<string>viewContextDidSaveExternally</string>
+		<string>updateIntentionsToCoreData</string>
+		<string>detectAndMergeDuplicateIntentions</string>
+		<string>detectAndMergeDuplicateAppSettings</string>
+		<string>startLoadingHelathyAlternatives</string>
+	</array>
+	<key>CFBundleAlternateIcons</key>
+	<dict>
+		<key>AppIconOneSecClassic</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIconOneSecClassic</string>
+			</array>
+			<key>UIPrerenderedIcon</key>
+			<false/>
+		</dict>
+		<key>AppIconSakuraEmblem</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIconSakuraEmblem</string>
+			</array>
+			<key>UIPrerenderedIcon</key>
+			<false/>
+		</dict>
+		<key>AppIconSakuraNight</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIconSakuraNight</string>
+			</array>
+			<key>UIPrerenderedIcon</key>
+			<false/>
+		</dict>
+	</dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>one sec × Sakura</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+	<key>CFBundleShortVersionString</key>
+	<string>6.1.6</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>wtf.onesecsakura.app.url.onesec</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>onesec</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>wtf.onesecsakura.app.url.onesec26</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>onesec26</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>2394</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>bbcnewsapp-uk</string>
+		<string>onesec</string>
+		<string>shortcuts</string>
+		<string>tiktok</string>
+		<string>structured.beta</string>
+		<string>structured</string>
+		<string>awemesso</string>
+		<string>mastodon</string>
+		<string>reflective</string>
+		<string>lengo</string>
+		<string>awake</string>
+		<string>instagram</string>
+		<string>fb</string>
+		<string>twitter</string>
+		<string>snapchat</string>
+		<string>youtube</string>
+		<string>reddit</string>
+		<string>twitch</string>
+		<string>barcelona</string>
+		<string>kick</string>
+		<string>tinder</string>
+		<string>grindr</string>
+		<string>hinge</string>
+		<string>bumble</string>
+		<string>okcupid</string>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NFCReaderUsageDescription</key>
+	<string>Block or unlock apps using physical NFC tags.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Display upcoming calendar events as healthy alternatives during interventions.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Display upcoming calendar events as healthy alternatives during interventions.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Front camera feed for the Mirror mindfulness exercise and Touch Grass greenery detection.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>Automatically activate focus rules while iOS Focus modes are enabled.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Read sleep schedule and step count for Phone-Free Morning and Step Goal blocking.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Log completed breathing exercises as Apple Health Mindful Minutes.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Trigger on-device geofence blocks and interventions when entering or leaving saved places.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Configure on-device geofence blocks and interventions for saved places.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Track phone rotations during the Rotate Phone breathing intervention.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save focus wallpapers and intention visuals to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Display uplifting photos and albums as healthy alternatives during interventions.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Show your Reminders tasks as healthy alternatives when pausing distracting apps.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Show your Reminders tasks as healthy alternatives when pausing distracting apps.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>bubble.left.and.exclamationmark.bubble.right</string>
+			<key>UIApplicationShortcutItemSubtitle</key>
+			<string>Tap here to leave quick feedback.</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>🥹 Something wrong?</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>wtf.onesecsakura.homescreenaction.feedback</string>
+		</dict>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>processing</string>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>AccentColor</string>
+		<key>UIImageName</key>
+		<string>SakuraCatFocus</string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

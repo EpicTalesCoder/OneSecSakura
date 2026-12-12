@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="main">
+        <div id="issetup">
+            <p id="issetuplabel">🌸 one sec × Sakura is active for <span class="domain-name"></span></p>
+            <p id="time-saved-label">Time saved in the last 24 hours:</p>
+            <p id="time-saved"></p>
+            <button id="launch-one-sec" type="button">Open one sec</button>
+        </div>
+
+        <div id="isnotsetup">
+            <p id="isnotsetuplabel">🐾 one sec × Sakura is not set up for <span class="domain-name"></span></p>
+            <button id="addWebsiteButton" type="button">Add website to one sec</button>
+            <p id="footnote">In one sec you can also add specific subdomains or paths to an allowlist, so not every part of the website triggers an intervention.</p>
+            <p id="privacy-disclaimer">🔒 one sec × Sakura never reads, stores, or transmits your browsing history.</p>
+        </div>
+
+        <div id="connecting">
+            <div class="lds-spinner"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

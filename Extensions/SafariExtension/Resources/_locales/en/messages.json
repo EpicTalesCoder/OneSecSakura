@@ -1,0 +1,10 @@
+{
+    "extension_name": {
+        "message": "one sec × Sakura",
+        "description": "Display name for the Safari Web Extension."
+    },
+    "extension_description": {
+        "message": "Add mindful breathing exercises and Sakura Focus blocks to distracting websites.",
+        "description": "Description for the Safari Web Extension."
+    }
+}
