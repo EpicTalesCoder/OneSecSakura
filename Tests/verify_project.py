@@ -821,7 +821,9 @@ class Verifier:
                     self.fail("Config/Entitlements", f"{name} missing primary App Group 'group.wtf.onesecsakura.app'")
 
         # CoreData XML vs CoreDataSchema.swift (enum cases!)
-        cd_xml_path = ROOT / "SharedKit/Models/OneSecModel.xcdatamodeld/contents"
+        cd_xml_path = ROOT / "SharedKit/Models/OneSecModel.xcdatamodeld/OneSecModel.xcdatamodel/contents"
+        if not (ROOT / "SharedKit/Models/OneSecModel.xcdatamodeld/.xccurrentversion").exists():
+            self.fail("CoreData/XML", "Missing OneSecModel.xcdatamodeld/.xccurrentversion")
         tree = ET.parse(cd_xml_path)
         root_xml = tree.getroot()
         xml_entities = {el.attrib["name"] for el in root_xml.findall("entity")}
@@ -831,7 +833,7 @@ class Verifier:
         if xml_entities != schema_entities:
             self.fail("CoreData/XML", f"Entity mismatch between xcdatamodeld ({sorted(xml_entities)}) and CoreDataSchema.swift ({sorted(schema_entities)})")
         else:
-            self.ok("CoreData/XML", f"Validated OneSecModel.xcdatamodeld/contents XML ({len(xml_entities)} entities match CoreDataSchema.swift 1:1).")
+            self.ok("CoreData/XML", f"Validated OneSecModel.xcdatamodeld/OneSecModel.xcdatamodel/contents XML ({len(xml_entities)} entities match CoreDataSchema.swift 1:1).")
 
         # Localizable.xcstrings JSON & L10n key coverage (en + vi)
         xcstrings_path = ROOT / "OneSecSakura/Resources/Localizable.xcstrings"

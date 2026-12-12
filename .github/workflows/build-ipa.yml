@@ -28,10 +28,59 @@ jobs:
 
       - name: Select Xcode & inspect toolchain
         run: |
-          if [ -d "/Applications/Xcode_16.2.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
-          elif [ -d "/Applications/Xcode_16.app" ]; then
-            sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+          echo "=== Available Xcodes ==="
+          ls -d /Applications/Xcode*.app || true
+          echo "=== Available Simulator Runtimes ==="
+          xcrun simctl list runtimes || true
+
+          SELECTED_XCODE=$(python3 - <<'PY'
+          import glob, json, os, plistlib, subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"])
+          runtimes = json.loads(raw).get("runtimes", [])
+          avail_builds = {
+              r.get("buildversion")
+              for r in runtimes
+              if r.get("isAvailable") and "iOS" in r.get("name", "")
+          }
+          avail_versions = {
+              r.get("version")
+              for r in runtimes
+              if r.get("isAvailable") and "iOS" in r.get("name", "")
+          }
+
+          candidates = sorted(glob.glob("/Applications/Xcode*.app"), reverse=True)
+          chosen = None
+          for app in candidates:
+              sdk_plist = os.path.join(
+                  app,
+                  "Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/SDKSettings.plist",
+              )
+              sys_plist = os.path.join(
+                  app,
+                  "Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/System/Library/CoreServices/SystemVersion.plist",
+              )
+              build_ver = None
+              sdk_ver = None
+              if os.path.exists(sys_plist):
+                  with open(sys_plist, "rb") as f:
+                      build_ver = plistlib.load(f).get("ProductBuildVersion")
+              if os.path.exists(sdk_plist):
+                  with open(sdk_plist, "rb") as f:
+                      sdk_ver = plistlib.load(f).get("Version")
+              if build_ver in avail_builds or sdk_ver in avail_versions:
+                  chosen = app
+                  break
+
+          if not chosen:
+              chosen = "/Applications/Xcode.app" if os.path.isdir("/Applications/Xcode.app") else (candidates[0] if candidates else "")
+          print(chosen)
+          PY
+          )
+
+          if [ -n "$SELECTED_XCODE" ] && [ -d "$SELECTED_XCODE/Contents/Developer" ]; then
+            echo "Selecting Xcode: $SELECTED_XCODE"
+            sudo xcode-select -s "$SELECTED_XCODE/Contents/Developer"
           fi
           xcodebuild -version
           swift --version
