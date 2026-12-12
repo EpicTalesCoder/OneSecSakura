@@ -252,12 +252,13 @@ public struct SettingsView: View {
                 Button("Trigger Emergency Bypass") {
                     let result = AppServicesContainer.shared.accountability.requestEmergencyBypass()
                     switch result {
-                    case .granted(let nextAt):
+                    case .granted(let cooldownMinutes):
+                        let nextAt = Date().addingTimeInterval(TimeInterval(cooldownMinutes * 60))
                         emergencyBypassMessage = "Emergency bypass granted. Next available at \(nextAt.formatted(date: .omitted, time: .shortened))."
                         viewModel.reloadAllState()
-                    case .cooldownActive(let remainingSeconds):
-                        emergencyBypassMessage = "Cooldown active: \(SakuraTheme.formatDuration(remainingSeconds)) remaining."
-                    case .unavailable:
+                    case .cooldownActive(let remainingMinutes):
+                        emergencyBypassMessage = "Cooldown active: \(SakuraTheme.formatDuration(TimeInterval(remainingMinutes * 60))) remaining."
+                    case .disabled:
                         emergencyBypassMessage = "Emergency bypass is disabled."
                     }
                 }

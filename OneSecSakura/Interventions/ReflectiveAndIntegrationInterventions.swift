@@ -126,7 +126,7 @@ public struct AffirmationsView: View {
                 .animation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: canUnlock)
 
             Text(L10n.tr("exercise.uSureAboutThat.title", defaultValue: "u sure bout that?"))
-                .font(.system(size: 32, weight: Color.black, design: .rounded))
+                .font(.system(size: 32, weight: .black, design: .rounded))
                 .foregroundStyle(.white)
 
             Text(L10n.tr("intervention.u_sure.subtitle", defaultValue: "Really, right now? You were about to open %@.", targetAppName))
@@ -219,7 +219,7 @@ public struct AffirmationsView: View {
             VStack(spacing: 4) {
                 HStack(spacing: 6) {
                     Text("LOVE")
-                        .font(.system(size: 32, weight: Color.black, design: .rounded))
+                        .font(.system(size: 32, weight: .black, design: .rounded))
                     Text("YOUR")
                         .font(.system(size: 32, weight: .light, design: .serif))
                         .italic()
@@ -1009,7 +1009,7 @@ public struct StreakChallengeView: View {
 
             VStack(spacing: 8) {
                 Text("\(currentStreakDays) Day Streak")
-                    .font(.system(size: 32, weight: Color.black, design: .rounded))
+                    .font(.system(size: 32, weight: .black, design: .rounded))
                     .foregroundStyle(.white)
                 Text(L10n.tr("intervention.streak.best", defaultValue: "Personal best: %lld days", max(currentStreakDays, longestStreakDays)))
                     .font(.subheadline)

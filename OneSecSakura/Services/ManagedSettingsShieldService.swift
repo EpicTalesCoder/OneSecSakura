@@ -177,7 +177,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
         var usesBlockAll = false
 
         for session in activeSessions {
-            let sessionSelection = familyControls.selection(for: .blockSession(session.id))
+            let sessionSelection = familyControls.selection(for: .blockSession(sessionId: session.id))
             let targetSelection = familyControls.combinedSelection(forTargetAppIds: session.targetAppIds)
             switch session.scope {
             case .blockSelected:
@@ -240,7 +240,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
         var usesBlockAll = false
 
         for schedule in activeSchedules {
-            let scheduleSelection = familyControls.selection(for: .recurringSchedule(schedule.id))
+            let scheduleSelection = familyControls.selection(for: .recurringSchedule(scheduleId: schedule.id))
             let targetSelection = familyControls.combinedSelection(forTargetAppIds: schedule.targetAppIds)
             switch schedule.scope {
             case .blockSelected:
@@ -334,7 +334,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.location))
         var combined = FamilyActivitySelection()
         for location in activeLocations {
-            let s1 = familyControls.selection(for: .locationBlock(location.id))
+            let s1 = familyControls.selection(for: .locationBlock(locationId: location.id))
             let s2 = familyControls.combinedSelection(forTargetAppIds: location.targetAppIds)
             combined.applicationTokens.formUnion(s1.applicationTokens)
             combined.applicationTokens.formUnion(s2.applicationTokens)
@@ -368,7 +368,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.nfc))
         var combined = FamilyActivitySelection()
         for nfc in activeNFC {
-            let s1 = familyControls.selection(for: .nfcBlock(nfc.id))
+            let s1 = familyControls.selection(for: .nfcBlock(nfcId: nfc.id))
             let s2 = familyControls.combinedSelection(forTargetAppIds: nfc.targetAppIds)
             combined.applicationTokens.formUnion(s1.applicationTokens)
             combined.applicationTokens.formUnion(s2.applicationTokens)
@@ -403,7 +403,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.focusFilter))
         var combined = FamilyActivitySelection()
         for rule in blockingRules {
-            let s1 = familyControls.selection(for: .focusFilter(rule.id))
+            let s1 = familyControls.selection(for: .focusFilter(ruleId: rule.id))
             let s2 = familyControls.combinedSelection(forTargetAppIds: rule.targetAppIds)
             combined.applicationTokens.formUnion(s1.applicationTokens)
             combined.applicationTokens.formUnion(s2.applicationTokens)
@@ -436,7 +436,13 @@ public final class ManagedSettingsShieldService: ObservableObject {
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.adultDetox))
         let detoxSelection = familyControls.selection(for: .adultDetox)
         // System-wide adult content filter across Safari, third-party browsers, and in-app WebViews
-        managedStore.webContent.blockedByFilter = .auto(detoxSelection.webDomainTokens)
+        let customWebDomains = Set(customDomains.compactMap { raw -> WebDomain? in
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            let host = URL(string: trimmed)?.host ?? trimmed
+            return WebDomain(domain: host)
+        })
+        managedStore.webContent.blockedByFilter = .auto(customWebDomains)
         managedStore.shield.webDomains = detoxSelection.webDomainTokens.isEmpty ? nil : detoxSelection.webDomainTokens
         managedStore.shield.applications = detoxSelection.applicationTokens.isEmpty ? nil : detoxSelection.applicationTokens
         #endif
