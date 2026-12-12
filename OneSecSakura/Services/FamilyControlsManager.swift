@@ -121,6 +121,14 @@ public final class FamilyControlsManager: ObservableObject {
         authorizationState == .approved || authorizationState == .unavailableSimulator
     }
 
+    public var hasSystemAuthorization: Bool {
+        #if canImport(FamilyControls) && !targetEnvironment(simulator)
+        return AuthorizationCenter.shared.authorizationStatus == .approved
+        #else
+        return false
+        #endif
+    }
+
     public func refreshAuthorizationStatus() {
         #if canImport(FamilyControls)
         #if targetEnvironment(simulator)

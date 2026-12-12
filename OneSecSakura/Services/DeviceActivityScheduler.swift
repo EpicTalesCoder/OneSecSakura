@@ -325,7 +325,9 @@ public final class DeviceActivityScheduler: ObservableObject {
 
     public func stopSchedule(named activityName: String) {
         #if canImport(DeviceActivity)
-        center.stopMonitoring([DeviceActivityName(activityName)])
+        if familyControls.hasSystemAuthorization {
+            center.stopMonitoring([DeviceActivityName(activityName)])
+        }
         #endif
         registeredSchedules.removeAll { $0.activityName == activityName }
         persistRecords()
@@ -333,7 +335,9 @@ public final class DeviceActivityScheduler: ObservableObject {
 
     public func stopAllSchedules() {
         #if canImport(DeviceActivity)
-        center.stopMonitoring()
+        if familyControls.hasSystemAuthorization {
+            center.stopMonitoring()
+        }
         #endif
         registeredSchedules.removeAll()
         persistRecords()
@@ -360,17 +364,19 @@ public final class DeviceActivityScheduler: ObservableObject {
     ) {
         lastSchedulingError = nil
         #if canImport(DeviceActivity)
-        let name = DeviceActivityName(activityName)
-        let schedule = DeviceActivitySchedule(
-            intervalStart: intervalStart,
-            intervalEnd: intervalEnd,
-            repeats: repeats
-        )
-        do {
-            center.stopMonitoring([name])
-            try center.startMonitoring(name, during: schedule)
-        } catch {
-            lastSchedulingError = error.localizedDescription
+        if familyControls.hasSystemAuthorization {
+            let name = DeviceActivityName(activityName)
+            let schedule = DeviceActivitySchedule(
+                intervalStart: intervalStart,
+                intervalEnd: intervalEnd,
+                repeats: repeats
+            )
+            do {
+                center.stopMonitoring([name])
+                try center.startMonitoring(name, during: schedule)
+            } catch {
+                lastSchedulingError = error.localizedDescription
+            }
         }
         #endif
         upsertRecord(record)
@@ -389,33 +395,35 @@ public final class DeviceActivityScheduler: ObservableObject {
     ) {
         lastSchedulingError = nil
         #if canImport(DeviceActivity) && canImport(FamilyControls)
-        let name = DeviceActivityName(activityName)
-        let schedule = DeviceActivitySchedule(
-            intervalStart: intervalStart,
-            intervalEnd: intervalEnd,
-            repeats: repeats
-        )
-        var selection = familyControls.selection(for: selectionScope)
-        if selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty,
-           let fallbackScope {
-            selection = familyControls.selection(for: fallbackScope)
-        }
-
-        let event = DeviceActivityEvent(
-            applications: selection.applicationTokens,
-            categories: selection.categoryTokens,
-            webDomains: selection.webDomainTokens,
-            threshold: DateComponents(minute: thresholdMinutes)
-        )
-        do {
-            center.stopMonitoring([name])
-            try center.startMonitoring(
-                name,
-                during: schedule,
-                events: [DeviceActivityEvent.Name(eventName): event]
+        if familyControls.hasSystemAuthorization {
+            let name = DeviceActivityName(activityName)
+            let schedule = DeviceActivitySchedule(
+                intervalStart: intervalStart,
+                intervalEnd: intervalEnd,
+                repeats: repeats
             )
-        } catch {
-            lastSchedulingError = error.localizedDescription
+            var selection = familyControls.selection(for: selectionScope)
+            if selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty && selection.webDomainTokens.isEmpty,
+               let fallbackScope {
+                selection = familyControls.selection(for: fallbackScope)
+            }
+
+            let event = DeviceActivityEvent(
+                applications: selection.applicationTokens,
+                categories: selection.categoryTokens,
+                webDomains: selection.webDomainTokens,
+                threshold: DateComponents(minute: thresholdMinutes)
+            )
+            do {
+                center.stopMonitoring([name])
+                try center.startMonitoring(
+                    name,
+                    during: schedule,
+                    events: [DeviceActivityEvent.Name(eventName): event]
+                )
+            } catch {
+                lastSchedulingError = error.localizedDescription
+            }
         }
         #else
         _ = eventName

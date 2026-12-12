@@ -34,7 +34,11 @@ public final class BGTaskCoordinator: ObservableObject {
         guard !isRegistered else { return }
         isRegistered = true
 
-        for identifier in BGTaskID.allIdentifiers {
+        let permitted = Set(
+            Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] ?? []
+        )
+
+        for identifier in BGTaskID.allIdentifiers where permitted.contains(identifier) {
             BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { [weak self] task in
                 guard let self else {
                     task.setTaskCompleted(success: false)

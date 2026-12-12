@@ -168,44 +168,46 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.blockSessions))
-        var selectedApps = Set<ApplicationToken>()
-        var selectedCategories = Set<ActivityCategoryToken>()
-        var selectedDomains = Set<WebDomainToken>()
-        var exemptApps = Set<ApplicationToken>()
-        var exemptDomains = Set<WebDomainToken>()
-        var usesBlockAll = false
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.blockSessions))
+            var selectedApps = Set<ApplicationToken>()
+            var selectedCategories = Set<ActivityCategoryToken>()
+            var selectedDomains = Set<WebDomainToken>()
+            var exemptApps = Set<ApplicationToken>()
+            var exemptDomains = Set<WebDomainToken>()
+            var usesBlockAll = false
 
-        for session in activeSessions {
-            let sessionSelection = familyControls.selection(for: .blockSession(sessionId: session.id))
-            let targetSelection = familyControls.combinedSelection(forTargetAppIds: session.targetAppIds)
-            switch session.scope {
-            case .blockSelected:
-                selectedApps.formUnion(sessionSelection.applicationTokens)
-                selectedApps.formUnion(targetSelection.applicationTokens)
-                selectedCategories.formUnion(sessionSelection.categoryTokens)
-                selectedCategories.formUnion(targetSelection.categoryTokens)
-                selectedDomains.formUnion(sessionSelection.webDomainTokens)
-                selectedDomains.formUnion(targetSelection.webDomainTokens)
-            case .blockAllWithExemptions:
-                usesBlockAll = true
-                exemptApps.formUnion(sessionSelection.applicationTokens)
-                let exemptTargetSelection = familyControls.combinedSelection(forTargetAppIds: session.exemptAppIds)
-                exemptApps.formUnion(exemptTargetSelection.applicationTokens)
-                exemptDomains.formUnion(sessionSelection.webDomainTokens)
+            for session in activeSessions {
+                let sessionSelection = familyControls.selection(for: .blockSession(sessionId: session.id))
+                let targetSelection = familyControls.combinedSelection(forTargetAppIds: session.targetAppIds)
+                switch session.scope {
+                case .blockSelected:
+                    selectedApps.formUnion(sessionSelection.applicationTokens)
+                    selectedApps.formUnion(targetSelection.applicationTokens)
+                    selectedCategories.formUnion(sessionSelection.categoryTokens)
+                    selectedCategories.formUnion(targetSelection.categoryTokens)
+                    selectedDomains.formUnion(sessionSelection.webDomainTokens)
+                    selectedDomains.formUnion(targetSelection.webDomainTokens)
+                case .blockAllWithExemptions:
+                    usesBlockAll = true
+                    exemptApps.formUnion(sessionSelection.applicationTokens)
+                    let exemptTargetSelection = familyControls.combinedSelection(forTargetAppIds: session.exemptAppIds)
+                    exemptApps.formUnion(exemptTargetSelection.applicationTokens)
+                    exemptDomains.formUnion(sessionSelection.webDomainTokens)
+                }
             }
-        }
 
-        if usesBlockAll {
-            managedStore.shield.applications = nil
-            managedStore.shield.applicationCategories = .all(except: exemptApps)
-            managedStore.shield.webDomains = nil
-            managedStore.shield.webDomainCategories = .all(except: exemptDomains)
-        } else {
-            managedStore.shield.applications = selectedApps.isEmpty ? nil : selectedApps
-            managedStore.shield.applicationCategories = selectedCategories.isEmpty ? nil : .specific(selectedCategories)
-            managedStore.shield.webDomains = selectedDomains.isEmpty ? nil : selectedDomains
-            managedStore.shield.webDomainCategories = nil
+            if usesBlockAll {
+                managedStore.shield.applications = nil
+                managedStore.shield.applicationCategories = .all(except: exemptApps)
+                managedStore.shield.webDomains = nil
+                managedStore.shield.webDomainCategories = .all(except: exemptDomains)
+            } else {
+                managedStore.shield.applications = selectedApps.isEmpty ? nil : selectedApps
+                managedStore.shield.applicationCategories = selectedCategories.isEmpty ? nil : .specific(selectedCategories)
+                managedStore.shield.webDomains = selectedDomains.isEmpty ? nil : selectedDomains
+                managedStore.shield.webDomainCategories = nil
+            }
         }
         #endif
     }
@@ -232,38 +234,40 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.recurring))
-        var selectedApps = Set<ApplicationToken>()
-        var selectedCategories = Set<ActivityCategoryToken>()
-        var selectedDomains = Set<WebDomainToken>()
-        var exemptApps = Set<ApplicationToken>()
-        var usesBlockAll = false
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.recurring))
+            var selectedApps = Set<ApplicationToken>()
+            var selectedCategories = Set<ActivityCategoryToken>()
+            var selectedDomains = Set<WebDomainToken>()
+            var exemptApps = Set<ApplicationToken>()
+            var usesBlockAll = false
 
-        for schedule in activeSchedules {
-            let scheduleSelection = familyControls.selection(for: .recurringSchedule(scheduleId: schedule.id))
-            let targetSelection = familyControls.combinedSelection(forTargetAppIds: schedule.targetAppIds)
-            switch schedule.scope {
-            case .blockSelected:
-                selectedApps.formUnion(scheduleSelection.applicationTokens)
-                selectedApps.formUnion(targetSelection.applicationTokens)
-                selectedCategories.formUnion(scheduleSelection.categoryTokens)
-                selectedDomains.formUnion(scheduleSelection.webDomainTokens)
-            case .blockAllWithExemptions:
-                usesBlockAll = true
-                exemptApps.formUnion(scheduleSelection.applicationTokens)
-                exemptApps.formUnion(familyControls.combinedSelection(forTargetAppIds: schedule.exemptAppIds).applicationTokens)
+            for schedule in activeSchedules {
+                let scheduleSelection = familyControls.selection(for: .recurringSchedule(scheduleId: schedule.id))
+                let targetSelection = familyControls.combinedSelection(forTargetAppIds: schedule.targetAppIds)
+                switch schedule.scope {
+                case .blockSelected:
+                    selectedApps.formUnion(scheduleSelection.applicationTokens)
+                    selectedApps.formUnion(targetSelection.applicationTokens)
+                    selectedCategories.formUnion(scheduleSelection.categoryTokens)
+                    selectedDomains.formUnion(scheduleSelection.webDomainTokens)
+                case .blockAllWithExemptions:
+                    usesBlockAll = true
+                    exemptApps.formUnion(scheduleSelection.applicationTokens)
+                    exemptApps.formUnion(familyControls.combinedSelection(forTargetAppIds: schedule.exemptAppIds).applicationTokens)
+                }
             }
-        }
 
-        if usesBlockAll {
-            managedStore.shield.applications = nil
-            managedStore.shield.applicationCategories = .all(except: exemptApps)
-            managedStore.shield.webDomainCategories = .all()
-        } else {
-            managedStore.shield.applications = selectedApps.isEmpty ? nil : selectedApps
-            managedStore.shield.applicationCategories = selectedCategories.isEmpty ? nil : .specific(selectedCategories)
-            managedStore.shield.webDomains = selectedDomains.isEmpty ? nil : selectedDomains
-            managedStore.shield.webDomainCategories = nil
+            if usesBlockAll {
+                managedStore.shield.applications = nil
+                managedStore.shield.applicationCategories = .all(except: exemptApps)
+                managedStore.shield.webDomainCategories = .all()
+            } else {
+                managedStore.shield.applications = selectedApps.isEmpty ? nil : selectedApps
+                managedStore.shield.applicationCategories = selectedCategories.isEmpty ? nil : .specific(selectedCategories)
+                managedStore.shield.webDomains = selectedDomains.isEmpty ? nil : selectedDomains
+                managedStore.shield.webDomainCategories = nil
+            }
         }
         #endif
     }
@@ -331,19 +335,21 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.location))
-        var combined = FamilyActivitySelection()
-        for location in activeLocations {
-            let s1 = familyControls.selection(for: .locationBlock(locationId: location.id))
-            let s2 = familyControls.combinedSelection(forTargetAppIds: location.targetAppIds)
-            combined.applicationTokens.formUnion(s1.applicationTokens)
-            combined.applicationTokens.formUnion(s2.applicationTokens)
-            combined.categoryTokens.formUnion(s1.categoryTokens)
-            combined.categoryTokens.formUnion(s2.categoryTokens)
-            combined.webDomainTokens.formUnion(s1.webDomainTokens)
-            combined.webDomainTokens.formUnion(s2.webDomainTokens)
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.location))
+            var combined = FamilyActivitySelection()
+            for location in activeLocations {
+                let s1 = familyControls.selection(for: .locationBlock(locationId: location.id))
+                let s2 = familyControls.combinedSelection(forTargetAppIds: location.targetAppIds)
+                combined.applicationTokens.formUnion(s1.applicationTokens)
+                combined.applicationTokens.formUnion(s2.applicationTokens)
+                combined.categoryTokens.formUnion(s1.categoryTokens)
+                combined.categoryTokens.formUnion(s2.categoryTokens)
+                combined.webDomainTokens.formUnion(s1.webDomainTokens)
+                combined.webDomainTokens.formUnion(s2.webDomainTokens)
+            }
+            applySelection(combined, to: managedStore)
         }
-        applySelection(combined, to: managedStore)
         #endif
     }
 
@@ -365,19 +371,21 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.nfc))
-        var combined = FamilyActivitySelection()
-        for nfc in activeNFC {
-            let s1 = familyControls.selection(for: .nfcBlock(nfcId: nfc.id))
-            let s2 = familyControls.combinedSelection(forTargetAppIds: nfc.targetAppIds)
-            combined.applicationTokens.formUnion(s1.applicationTokens)
-            combined.applicationTokens.formUnion(s2.applicationTokens)
-            combined.categoryTokens.formUnion(s1.categoryTokens)
-            combined.categoryTokens.formUnion(s2.categoryTokens)
-            combined.webDomainTokens.formUnion(s1.webDomainTokens)
-            combined.webDomainTokens.formUnion(s2.webDomainTokens)
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.nfc))
+            var combined = FamilyActivitySelection()
+            for nfc in activeNFC {
+                let s1 = familyControls.selection(for: .nfcBlock(nfcId: nfc.id))
+                let s2 = familyControls.combinedSelection(forTargetAppIds: nfc.targetAppIds)
+                combined.applicationTokens.formUnion(s1.applicationTokens)
+                combined.applicationTokens.formUnion(s2.applicationTokens)
+                combined.categoryTokens.formUnion(s1.categoryTokens)
+                combined.categoryTokens.formUnion(s2.categoryTokens)
+                combined.webDomainTokens.formUnion(s1.webDomainTokens)
+                combined.webDomainTokens.formUnion(s2.webDomainTokens)
+            }
+            applySelection(combined, to: managedStore)
         }
-        applySelection(combined, to: managedStore)
         #endif
     }
 
@@ -400,17 +408,19 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.focusFilter))
-        var combined = FamilyActivitySelection()
-        for rule in blockingRules {
-            let s1 = familyControls.selection(for: .focusFilter(ruleId: rule.id))
-            let s2 = familyControls.combinedSelection(forTargetAppIds: rule.targetAppIds)
-            combined.applicationTokens.formUnion(s1.applicationTokens)
-            combined.applicationTokens.formUnion(s2.applicationTokens)
-            combined.categoryTokens.formUnion(s1.categoryTokens)
-            combined.webDomainTokens.formUnion(s1.webDomainTokens)
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.focusFilter))
+            var combined = FamilyActivitySelection()
+            for rule in blockingRules {
+                let s1 = familyControls.selection(for: .focusFilter(ruleId: rule.id))
+                let s2 = familyControls.combinedSelection(forTargetAppIds: rule.targetAppIds)
+                combined.applicationTokens.formUnion(s1.applicationTokens)
+                combined.applicationTokens.formUnion(s2.applicationTokens)
+                combined.categoryTokens.formUnion(s1.categoryTokens)
+                combined.webDomainTokens.formUnion(s1.webDomainTokens)
+            }
+            applySelection(combined, to: managedStore)
         }
-        applySelection(combined, to: managedStore)
         #endif
         _ = domains
     }
@@ -433,18 +443,20 @@ public final class ManagedSettingsShieldService: ObservableObject {
         isAdultContentFilterEnabled = true
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.adultDetox))
-        let detoxSelection = familyControls.selection(for: .adultDetox)
-        // System-wide adult content filter across Safari, third-party browsers, and in-app WebViews
-        let customWebDomains = Set(customDomains.compactMap { raw -> WebDomain? in
-            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return nil }
-            let host = URL(string: trimmed)?.host ?? trimmed
-            return WebDomain(domain: host)
-        })
-        managedStore.webContent.blockedByFilter = .auto(customWebDomains)
-        managedStore.shield.webDomains = detoxSelection.webDomainTokens.isEmpty ? nil : detoxSelection.webDomainTokens
-        managedStore.shield.applications = detoxSelection.applicationTokens.isEmpty ? nil : detoxSelection.applicationTokens
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.adultDetox))
+            let detoxSelection = familyControls.selection(for: .adultDetox)
+            // System-wide adult content filter across Safari, third-party browsers, and in-app WebViews
+            let customWebDomains = Set(customDomains.compactMap { raw -> WebDomain? in
+                let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return nil }
+                let host = URL(string: trimmed)?.host ?? trimmed
+                return WebDomain(domain: host)
+            })
+            managedStore.webContent.blockedByFilter = .auto(customWebDomains)
+            managedStore.shield.webDomains = detoxSelection.webDomainTokens.isEmpty ? nil : detoxSelection.webDomainTokens
+            managedStore.shield.applications = detoxSelection.applicationTokens.isEmpty ? nil : detoxSelection.applicationTokens
+        }
         #endif
     }
 
@@ -468,17 +480,19 @@ public final class ManagedSettingsShieldService: ObservableObject {
         }
 
         #if canImport(ManagedSettings) && canImport(FamilyControls)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.reIntervention))
-        var combined = FamilyActivitySelection()
-        for appId in dueAppIds {
-            let reSelection = familyControls.selection(for: .reIntervention(appId: appId))
-            let targetSelection = familyControls.selection(for: .targetApp(appId: appId))
-            combined.applicationTokens.formUnion(reSelection.applicationTokens)
-            combined.applicationTokens.formUnion(targetSelection.applicationTokens)
-            combined.categoryTokens.formUnion(reSelection.categoryTokens)
-            combined.webDomainTokens.formUnion(reSelection.webDomainTokens)
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.reIntervention))
+            var combined = FamilyActivitySelection()
+            for appId in dueAppIds {
+                let reSelection = familyControls.selection(for: .reIntervention(appId: appId))
+                let targetSelection = familyControls.selection(for: .targetApp(appId: appId))
+                combined.applicationTokens.formUnion(reSelection.applicationTokens)
+                combined.applicationTokens.formUnion(targetSelection.applicationTokens)
+                combined.categoryTokens.formUnion(reSelection.categoryTokens)
+                combined.webDomainTokens.formUnion(reSelection.webDomainTokens)
+            }
+            applySelection(combined, to: managedStore)
         }
-        applySelection(combined, to: managedStore)
         #endif
     }
 
@@ -489,9 +503,11 @@ public final class ManagedSettingsShieldService: ObservableObject {
         isUninstallLockApplied = shouldDenyRemoval
 
         #if canImport(ManagedSettings)
-        let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.cheatLock))
-        managedStore.application.denyAppRemoval = shouldDenyRemoval
-        managedStore.dateAndTime.requireAutomaticDateAndTime = strictActive
+        if familyControls.hasSystemAuthorization {
+            let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(StoreName.cheatLock))
+            managedStore.application.denyAppRemoval = shouldDenyRemoval
+            managedStore.dateAndTime.requireAutomaticDateAndTime = strictActive
+        }
         #endif
     }
 
@@ -499,6 +515,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
 
     private func applySelectionShield(storeName: String, scope: FamilySelectionScope, fallbackAppIds: [String]) {
         #if canImport(ManagedSettings) && canImport(FamilyControls)
+        guard familyControls.hasSystemAuthorization else { return }
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(storeName))
         var selection = familyControls.selection(for: scope)
         if !fallbackAppIds.isEmpty {
@@ -522,6 +539,7 @@ public final class ManagedSettingsShieldService: ObservableObject {
 
     private func clearStore(named name: String) {
         #if canImport(ManagedSettings)
+        guard familyControls.hasSystemAuthorization else { return }
         let managedStore = ManagedSettingsStore(named: ManagedSettingsStore.Name(name))
         managedStore.clearAllSettings()
         #endif

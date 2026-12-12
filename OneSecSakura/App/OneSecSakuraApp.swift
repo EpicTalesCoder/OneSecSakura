@@ -12,8 +12,16 @@ public final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
-        Task { @MainActor in
-            AppServicesContainer.shared.bootstrap()
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                AppServicesContainer.shared.bootstrap()
+            }
+        } else {
+            DispatchQueue.main.sync {
+                MainActor.assumeIsolated {
+                    AppServicesContainer.shared.bootstrap()
+                }
+            }
         }
         return true
     }

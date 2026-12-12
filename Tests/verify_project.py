@@ -796,8 +796,11 @@ class Verifier:
                 if not sp.exists():
                     self.fail("project.yml/Paths", f"Target '{tname}' missing source path: {sp.relative_to(ROOT)}")
             info_path = tcfg.get("info", {}).get("path")
-            if info_path and not (ROOT / info_path).exists():
-                self.fail("project.yml/Paths", f"Target '{tname}' missing Info.plist: {info_path}")
+            if info_path:
+                self.fail("project.yml/Paths", f"Target '{tname}' uses 'info.path' ({info_path}), which causes xcodegen to overwrite existing Info.plists; use settings.base.INFOPLIST_FILE instead.")
+            plist_setting = tcfg.get("settings", {}).get("base", {}).get("INFOPLIST_FILE")
+            if plist_setting and not (ROOT / plist_setting).exists():
+                self.fail("project.yml/Paths", f"Target '{tname}' missing INFOPLIST_FILE: {plist_setting}")
             ent_path = tcfg.get("entitlements", {}).get("path")
             if ent_path and not (ROOT / ent_path).exists():
                 self.fail("project.yml/Paths", f"Target '{tname}' missing entitlements: {ent_path}")

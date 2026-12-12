@@ -510,7 +510,11 @@ public final class PersistenceController: @unchecked Sendable {
         let resolvedURL = Self.resolveStoreURL(inMemory: inMemory)
         self.storeURL = resolvedURL
 
-        if !inMemory && enableCloudKit {
+        let useCloudKit = !inMemory
+            && enableCloudKit
+            && Self.isCloudKitAvailableInCurrentProcess()
+
+        if useCloudKit {
             let cloudContainer = NSPersistentCloudKitContainer(name: CoreDataSchema.modelName, managedObjectModel: model)
             let description = NSPersistentStoreDescription(url: resolvedURL)
             description.cloudKitContainerOptions = NSPersistentCloudKitContainerOptions(
@@ -559,6 +563,17 @@ public final class PersistenceController: @unchecked Sendable {
         guard target.hasChanges else { return false }
         try target.save()
         return true
+    }
+
+    public static func isCloudKitAvailableInCurrentProcess() -> Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        guard Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil else {
+            return false
+        }
+        return FileManager.default.ubiquityIdentityToken != nil
+        #endif
     }
 
     private static func resolveStoreURL(inMemory: Bool) -> URL {

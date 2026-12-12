@@ -1,4 +1,4 @@
-name: Build Unsigned iOS IPA (OneSecSakura)
+name: Build Unsigned & TrollStore iOS IPA (OneSecSakura)
 
 on:
   push:
@@ -19,7 +19,7 @@ on:
 
 jobs:
   build-ipa:
-    name: Archive & Package Unsigned IPA
+    name: Archive & Package Unsigned + TrollStore IPA
     runs-on: macos-15
 
     steps:
@@ -85,16 +85,21 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Install XcodeGen
+      - name: Install XcodeGen & ldid
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
+          if ! command -v ldid >/dev/null 2>&1; then
+            brew install ldid
+          fi
           xcodegen --version
+          which ldid
 
       - name: Generate Xcode project from project.yml
         run: |
           xcodegen generate --spec project.yml
+          git diff --exit-code Config/
           ls -la OneSecSakura.xcodeproj
 
       - name: Build & Archive (generic/platform=iOS, unsigned)
@@ -114,7 +119,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             ENABLE_BITCODE=NO
 
-      - name: Package unsigned .ipa
+      - name: Package & verify unsigned + TrollStore .ipa
         run: |
           APP_PATH="build/OneSecSakura.xcarchive/Products/Applications/OneSecSakura.app"
           if [ ! -d "$APP_PATH" ]; then
@@ -122,20 +127,105 @@ jobs:
             exit 1
           fi
 
-          rm -rf build/Payload
-          mkdir -p build/Payload
+          rm -rf build/Payload build/TrollStorePayload
+          mkdir -p build/Payload build/TrollStorePayload
           cp -R "$APP_PATH" build/Payload/OneSecSakura.app
+          cp -R "$APP_PATH" build/TrollStorePayload/OneSecSakura.app
+
+          # Verify Info.plists in built bundle were NOT wiped out
+          python3 - <<'PY'
+          import glob, os, plistlib
+
+          app_dir = "build/Payload/OneSecSakura.app"
+          with open(f"{app_dir}/Info.plist", "rb") as f:
+              main_info = plistlib.load(f)
+          assert main_info.get("CFBundleShortVersionString") == "6.1.6", f"Unexpected version: {main_info.get('CFBundleShortVersionString')}"
+          assert "UILaunchScreen" in main_info, "Missing UILaunchScreen in built Info.plist!"
+          assert "CFBundleURLTypes" in main_info, "Missing CFBundleURLTypes in built Info.plist!"
+          assert "BGTaskSchedulerPermittedIdentifiers" in main_info, "Missing BGTaskSchedulerPermittedIdentifiers!"
+          print("Main Info.plist verified OK (6.1.6, UILaunchScreen, URLTypes, BGTasks).")
+
+          for plist_path in sorted(glob.glob(f"{app_dir}/PlugIns/*.appex/Info.plist")):
+              ext = os.path.basename(os.path.dirname(plist_path))
+              with open(plist_path, "rb") as f:
+                  d = plistlib.load(f)
+              assert d.get("NSExtension") or d.get("EXAppExtensionAttributes"), f"{ext} missing NSExtension/EXAppExtensionAttributes!"
+              print(f"  Extension Info.plist verified OK: {ext}")
+          PY
 
           (cd build && zip -qry OneSecSakura-6.1.6-unsigned.ipa Payload)
           ls -lh build/OneSecSakura-6.1.6-unsigned.ipa
 
-          echo "=== Verifying embedded Frameworks & Extensions ==="
-          ls -la build/Payload/OneSecSakura.app/Frameworks || true
-          ls -la build/Payload/OneSecSakura.app/PlugIns || true
+          # Create TrollStore-compatible entitlements (App Groups + safe iOS 16 capabilities, no unresolved TeamIdentifierPrefix/CloudKit/APS)
+          cat > build/ts-main.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>application-identifier</key>
+            <string>TROLLSTORE.wtf.onesecsakura.app</string>
+            <key>com.apple.security.application-groups</key>
+            <array>
+              <string>group.wtf.onesecsakura.app</string>
+              <string>group.wtf.onesecsakura.app.reintervention</string>
+              <string>group.wtf.onesecsakura.app.journaling</string>
+            </array>
+            <key>com.apple.developer.healthkit</key>
+            <true/>
+            <key>com.apple.developer.healthkit.access</key>
+            <array/>
+            <key>com.apple.developer.nfc.readersession.formats</key>
+            <array>
+              <string>TAG</string>
+            </array>
+            <key>com.apple.developer.siri</key>
+            <true/>
+            <key>com.apple.developer.usernotifications.time-sensitive</key>
+            <true/>
+          </dict>
+          </plist>
+          EOF
+
+          cat > build/ts-ext.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>com.apple.security.application-groups</key>
+            <array>
+              <string>group.wtf.onesecsakura.app</string>
+              <string>group.wtf.onesecsakura.app.reintervention</string>
+              <string>group.wtf.onesecsakura.app.journaling</string>
+            </array>
+          </dict>
+          </plist>
+          EOF
+
+          TS_APP="build/TrollStorePayload/OneSecSakura.app"
+          if [ -f "$TS_APP/Frameworks/SharedKit.framework/SharedKit" ]; then
+            ldid -S "$TS_APP/Frameworks/SharedKit.framework/SharedKit"
+          fi
+          for appex in "$TS_APP"/PlugIns/*.appex; do
+            name=$(basename "$appex" .appex)
+            if [ -f "$appex/$name" ]; then
+              ldid -Sbuild/ts-ext.entitlements "$appex/$name"
+            fi
+          done
+          ldid -Sbuild/ts-main.entitlements "$TS_APP/OneSecSakura"
+
+          (cd build && rm -rf Payload && mv TrollStorePayload Payload && zip -qry OneSecSakura-6.1.6-trollstore.ipa Payload)
+          ls -lh build/OneSecSakura-6.1.6-trollstore.ipa
 
       - name: Upload unsigned IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: OneSecSakura-6.1.6-unsigned-ipa
           path: build/OneSecSakura-6.1.6-unsigned.ipa
+          retention-days: 30
+
+      - name: Upload TrollStore IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneSecSakura-6.1.6-trollstore-ipa
+          path: build/OneSecSakura-6.1.6-trollstore.ipa
           retention-days: 30
