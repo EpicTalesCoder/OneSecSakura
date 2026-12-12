@@ -802,8 +802,11 @@ class Verifier:
             if plist_setting and not (ROOT / plist_setting).exists():
                 self.fail("project.yml/Paths", f"Target '{tname}' missing INFOPLIST_FILE: {plist_setting}")
             ent_path = tcfg.get("entitlements", {}).get("path")
-            if ent_path and not (ROOT / ent_path).exists():
-                self.fail("project.yml/Paths", f"Target '{tname}' missing entitlements: {ent_path}")
+            if ent_path:
+                self.fail("project.yml/Paths", f"Target '{tname}' uses 'entitlements.path' ({ent_path}), which causes xcodegen to overwrite existing .entitlements; use settings.base.CODE_SIGN_ENTITLEMENTS instead.")
+            ent_setting = tcfg.get("settings", {}).get("base", {}).get("CODE_SIGN_ENTITLEMENTS")
+            if ent_setting and not (ROOT / ent_setting).exists():
+                self.fail("project.yml/Paths", f"Target '{tname}' missing CODE_SIGN_ENTITLEMENTS: {ent_setting}")
 
         self.ok("project.yml/Paths", "Every source folder, resource, .plist, and .entitlements referenced in project.yml exists on disk.")
 

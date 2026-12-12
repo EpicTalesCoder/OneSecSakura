@@ -50,13 +50,12 @@ targets:
     sources:
       - path: OneSecSakura
       - path: SharedKit/Models/OneSecModel.xcdatamodeld
-    entitlements:
-      path: Config/OneSecSakura.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app
         PRODUCT_NAME: OneSecSakura
         INFOPLIST_FILE: Config/OneSecSakura-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/OneSecSakura.entitlements
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIconSakuraEmblem AppIconSakuraNight AppIconOneSecClassic"
@@ -94,12 +93,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Extensions/DeviceActivityMonitorExtension
-    entitlements:
-      path: Config/DeviceActivityMonitorExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.DeviceActivityMonitorExtension
         INFOPLIST_FILE: Config/DeviceActivityMonitorExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/DeviceActivityMonitorExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -117,12 +115,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Extensions/OneSecFocusFilterExtension
-    entitlements:
-      path: Config/OneSecFocusFilterExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.OneSecFocusFilter
         INFOPLIST_FILE: Config/OneSecFocusFilterExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/OneSecFocusFilterExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -140,12 +137,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Extensions/ShieldActionExtension
-    entitlements:
-      path: Config/ShieldActionExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.Shield-Action-Extension
         INFOPLIST_FILE: Config/ShieldActionExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ShieldActionExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -165,12 +161,11 @@ targets:
       - path: Extensions/ShieldConfigurationExtension
       - path: OneSecSakura/Resources/Assets.xcassets
         buildPhase: resources
-    entitlements:
-      path: Config/ShieldConfigurationExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.Shield-Configuration-Extension
         INFOPLIST_FILE: Config/ShieldConfigurationExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ShieldConfigurationExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -190,12 +185,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Extensions/DeviceActivityReportExtension
-    entitlements:
-      path: Config/DeviceActivityReportExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.one-sec-Device-Activity-Report-Extension
         INFOPLIST_FILE: Config/DeviceActivityReportExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/DeviceActivityReportExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -235,12 +229,11 @@ targets:
       - path: Extensions/SafariExtension/Resources/images
         type: folder
         buildPhase: resources
-    entitlements:
-      path: Config/SafariExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.one-sec-Safari-Extension
         INFOPLIST_FILE: Config/SafariExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/SafariExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -258,12 +251,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: Extensions/ShortcutsIntentExtension
-    entitlements:
-      path: Config/ShortcutsIntentExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.one-sec-Shortcuts-Intent
         INFOPLIST_FILE: Config/ShortcutsIntentExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ShortcutsIntentExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -282,12 +274,11 @@ targets:
     sources:
       - path: Extensions/ReadingListShareExtension
       - path: SharedKit/Models/OneSecModel.xcdatamodeld
-    entitlements:
-      path: Config/ReadingListShareExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.one-sec-reading-list
         INFOPLIST_FILE: Config/ReadingListShareExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ReadingListShareExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
@@ -307,12 +298,11 @@ targets:
       - path: Extensions/WidgetExtension
       - path: OneSecSakura/Resources/Assets.xcassets
         buildPhase: resources
-    entitlements:
-      path: Config/WidgetExtension.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: wtf.onesecsakura.app.one-sec-widget
         INFOPLIST_FILE: Config/WidgetExtension-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/WidgetExtension.entitlements
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
